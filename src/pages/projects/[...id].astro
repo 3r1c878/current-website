@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import { getProjects } from '../../feed';
+import Entry from '../../layouts/Entry.astro';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, description, date, repo, demo } = entry.data;
+const { Content } = await render(entry);
+const links = [
+  ...(repo ? [{ label: 'Source code', href: repo }] : []),
+  ...(demo ? [{ label: 'Live demo', href: demo }] : []),
+];
+---
+
+<Entry title={title} description={description} date={date} links={links}><Content /></Entry>

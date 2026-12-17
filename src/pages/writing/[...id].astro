@@ -1,0 +1,16 @@
+---
+import { render } from 'astro:content';
+import { getArticles } from '../../feed';
+import Entry from '../../layouts/Entry.astro';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, description, date } = entry.data;
+const { Content } = await render(entry);
+---
+
+<Entry title={title} description={description} date={date}><Content /></Entry>

@@ -1,0 +1,33 @@
+---
+import Layout from './Layout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  links?: { label: string; href: string }[];
+}
+
+const { title, description, date, links = [] } = Astro.props;
+const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<Layout title={title} description={description}>
+  <article>
+    <header class="pt-16 pb-12 sm:pt-24 sm:pb-16">
+      <h1 class="max-w-4xl font-serif text-title">{title}</h1>
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-soft">{description}</p>
+      <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-soft">
+        <time datetime={date.toISOString().slice(0, 10)}>{format.format(date)}</time>
+        {
+          links.map(({ label, href }) => (
+            <a href={href} class="text-lichen underline hover:text-ink">
+              {label}
+            </a>
+          ))
+        }
+      </p>
+    </header>
+    <div class="prose"><slot /></div>
+  </article>
+</Layout>

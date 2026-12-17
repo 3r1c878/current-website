@@ -1,0 +1,18 @@
+---
+// Hidden until `showTeaching` is true in src/site.ts. While hidden, no page is built.
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { showTeaching } from '../site';
+
+export function getStaticPaths() {
+  return showTeaching ? [{ params: { teaching: 'teaching' } }] : [];
+}
+---
+
+<Layout title="Teaching" description="Courses Eric Osborn teaches.">
+  <PageHeader title="Teaching" />
+  <div class="prose">
+    {/* TODO(eric): course, semester, exercise session details and materials. */}
+    <p>Course details and materials will be here.</p>
+  </div>
+</Layout>

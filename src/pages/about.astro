@@ -1,0 +1,16 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { links } from '../site';
+---
+
+<Layout title="About" description="About Eric Osborn, computer science student at ETH Zürich.">
+  <PageHeader title="About" />
+  <div class="prose">
+    {/* TODO(eric): write this in your own words. */}
+    <p>I’m Eric, a computer science student at ETH Zürich. I like maths, coding and problems from theoretical computer science.</p>
+    <p>
+      You can find me on {links.map(({ label, href }, i) => (<Fragment>{i > 0 && ' and '}<a href={href}>{label}</a></Fragment>))}.
+    </p>
+  </div>
+</Layout>

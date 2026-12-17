@@ -1,0 +1,12 @@
+---
+import Feed from '../../components/Feed.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { articleItems } from '../../feed';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Writing" description="Articles by Eric Osborn.">
+  <PageHeader title="Writing" intro="Articles on computer science, maths and whatever I’m working through." />
+  <h2 class="sr-only">All articles</h2>
+  <Feed items={await articleItems()} empty="The first article is on its way." />
+</Layout>

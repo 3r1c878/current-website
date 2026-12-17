@@ -1,0 +1,12 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { getProjects } from '../../feed';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Projects" description="Things Eric Osborn has built.">
+  <PageHeader title="Projects" intro="Things I’ve built, and what I learned from them." />
+  <h2 class="sr-only">All projects</h2>
+  <ProjectGrid projects={await getProjects()} />
+</Layout>

@@ -1,0 +1,41 @@
+---
+/** Switches between light and dark mode. Hidden when JavaScript is off; the page then follows the system. */
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  hidden
+  class="cursor-pointer px-2 py-2 text-[0.9375rem] text-soft hover:text-ink sm:px-4"
+>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+
+  if (button) {
+    const label = () => {
+      button.textContent = isDark() ? 'Light' : 'Dark';
+      button.setAttribute('aria-label', isDark() ? 'Light mode' : 'Dark mode');
+    };
+
+    button.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Private browsing: the choice lasts until the next page load.
+      }
+      label();
+    });
+
+    system.addEventListener('change', label);
+    label();
+    button.hidden = false;
+  }
+</script>

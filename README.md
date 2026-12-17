@@ -1,43 +1,28 @@
-# Astro Starter Kit: Minimal
+# ericosborn.dev
+
+Personal site built with Astro and Tailwind, deployed on Vercel.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev        # http://localhost:4321
+npx astro check    # type check
+npm run build      # production build in dist/
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Adding content
 
-## 🚀 Project Structure
+Copy `_template.md` in one of these folders, rename it and set `draft: false`:
 
-Inside of your Astro project, you'll see the following folders and files:
+- `src/content/projects/`: published at `/projects/<file-name>`
+- `src/content/writing/`: published at `/writing/<file-name>`
+- `src/content/news/`: short announcements, shown only in the homepage feed
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Drafts are visible in `npm run dev` but not on the live site. The `sample-*.md` projects are drafts that show the layout, so delete them once you have real projects.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Other settings
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+- Navigation, links and the hidden Teaching page: `src/site.ts`
+- Colors, fonts and type sizes: `src/styles/global.css`
+- Unused background animation, kept for later: `src/components/FieldLines.astro`
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Fonts are Newsreader and Geist, both under the SIL Open Font License (see `src/assets/fonts/`).

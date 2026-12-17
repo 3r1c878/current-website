@@ -1,0 +1,53 @@
+---
+/**
+ * Not used at the moment. To bring it back, add <FieldLines slot="background" />
+ * inside <Layout> in src/pages/index.astro. Its colors are made for dark mode.
+ *
+ * Homepage background: the level curves of log f(z) for a rational function f
+ * whose zeros and poles drift slowly. Curves of constant |f| and constant arg f
+ * always cross at right angles. The maths is explained in src/scripts/field-lines.ts.
+ */
+---
+
+<canvas id="field-lines" aria-hidden="true"></canvas>
+
+<style>
+  canvas {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: min(100svh, 62rem);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.6s ease-out;
+    /* Fade out towards the text and the feed below. */
+    mask-image:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.3) 5rem, #000 11rem, #000 45%, transparent 96%),
+      linear-gradient(100deg, rgb(0 0 0 / 0.14) 30%, #000 72%);
+    mask-composite: intersect;
+  }
+
+  canvas:global([data-ready]) {
+    opacity: 1;
+  }
+
+  @media (width < 48rem) {
+    canvas {
+      height: 80svh;
+      mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.3) 4rem, #000 8rem, #000 22%, rgb(0 0 0 / 0.2) 44%, transparent 92%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    canvas {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { startFieldLines } from '../scripts/field-lines';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('#field-lines');
+  if (canvas) startFieldLines(canvas);
+</script>

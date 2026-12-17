@@ -1,0 +1,42 @@
+---
+import type { FeedItem } from '../feed';
+
+interface Props {
+  items: FeedItem[];
+  empty: string;
+  /** Show whether each item is an article or news. */
+  showKind?: boolean;
+}
+
+const { items, empty, showKind = false } = Astro.props;
+const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+{
+  items.length === 0 ? (
+    <p class="max-w-xl font-serif text-2xl leading-snug text-soft">{empty}</p>
+  ) : (
+    <ol class="space-y-12 sm:space-y-14">
+      {items.map(({ kind, title, description, date, href }) => (
+        <li class="grid gap-x-8 gap-y-2 md:grid-cols-[11rem_1fr]">
+          <p class="flex gap-4 text-[0.9375rem] text-soft md:flex-col md:gap-1 md:pt-2">
+            {showKind && <span class="text-lichen">{kind}</span>}
+            <time datetime={date.toISOString().slice(0, 10)}>{format.format(date)}</time>
+          </p>
+          <div>
+            <h3 class="font-serif text-3xl leading-tight tracking-[-0.01em]">
+              {href ? (
+                <a href={href} class="decoration-lichen hover:underline">
+                  {title}
+                </a>
+              ) : (
+                title
+              )}
+            </h3>
+            <p class="mt-2 max-w-xl leading-relaxed text-soft">{description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}

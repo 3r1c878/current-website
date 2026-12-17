@@ -1,0 +1,18 @@
+---
+import { links, site } from '../site';
+---
+
+<footer class="shell mt-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-24 pb-10 text-[0.9375rem] text-soft">
+  <p>© {new Date().getFullYear()} {site.name}</p>
+  <ul class="-mx-3 flex">
+    {
+      links.map(({ label, href }) => (
+        <li>
+          <a href={href} rel="me" class="block px-3 py-2 hover:text-ink hover:underline">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>
