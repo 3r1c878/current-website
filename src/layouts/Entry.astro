@@ -5,19 +5,22 @@ interface Props {
   title: string;
   description: string;
   date: Date;
+  /** Project number, for example 3 for "No. 3". */
+  number?: number;
   links?: { label: string; href: string }[];
 }
 
-const { title, description, date, links = [] } = Astro.props;
+const { title, description, date, number, links = [] } = Astro.props;
 const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} paper={false}>
   <article>
     <header class="pt-16 pb-12 sm:pt-24 sm:pb-16">
       <h1 class="max-w-4xl font-serif text-title">{title}</h1>
       <p class="mt-5 max-w-xl text-lg leading-relaxed text-soft">{description}</p>
       <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-soft">
+        {number && <span>No. {number}</span>}
         <time datetime={date.toISOString().slice(0, 10)}>{format.format(date)}</time>
         {
           links.map(({ label, href }) => (

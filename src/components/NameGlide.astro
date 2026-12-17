@@ -1,0 +1,158 @@
+---
+/**
+ * Homepage only. While scrolling, "Hi, I'm" fades and "Eric" glides from the
+ * greeting into the header, while "Osborn" slides in from the left edge of the
+ * window. They pass each other at different heights and never touch: both finish
+ * moving sideways just before "Eric" rises into the header line.
+ *
+ * To stay smooth at any refresh rate, the browser does the work:
+ * - "Eric" is a sticky element, so it moves up with the page itself.
+ * - Everything else is tied to the scroll position with scroll-driven animations,
+ *   which run outside the main thread. Browsers without them get the same motion
+ *   from a small script, once per frame.
+ *
+ * The page works without it: with JavaScript off, reduced motion, or a header
+ * that wraps onto two lines, the greeting and the header name simply stay put.
+ */
+---
+
+<div id="glide-track" aria-hidden="true" hidden><span id="glide" class="font-serif font-medium">Eric</span></div>
+
+<style>
+  #glide-track {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  #glide {
+    position: sticky;
+    display: block;
+    width: max-content;
+    line-height: 1;
+    letter-spacing: var(--text-display--letter-spacing);
+    white-space: nowrap;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+</style>
+
+<script>
+  const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+
+  const track = find('#glide-track');
+  const glide = find('#glide');
+  const greeting = find('#greeting');
+  const name = find('#site-name');
+  const menu = find('#site-menu');
+  const [hello, big] = greeting.children as unknown as HTMLElement[];
+  const [first, last] = name.children as unknown as HTMLElement[];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Not in TypeScript's browser types yet.
+  type ScrollTimelineClass = new (options: { source: Element }) => AnimationTimeline;
+  const ScrollTimeline = (window as { ScrollTimeline?: ScrollTimelineClass }).ScrollTimeline;
+
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  const ease = (x: number) => x * x * (3 - 2 * x);
+  const EASE = 'cubic-bezier(0.333333, 0, 0.666667, 1)'; // the same curve as ease()
+
+  // Parts of the scroll distance, from 0 to 1.
+  const FADED = 0.26; // "Hi, I'm" is gone
+  const MOVING = 0.16; // the names start moving sideways
+
+  /** Distance from the top of the window to the text baseline of an element. */
+  function baseline(element: HTMLElement): number {
+    const probe = document.createElement('i');
+    probe.style.cssText = 'display:inline-block;width:0;height:0';
+    element.append(probe);
+    const { bottom } = probe.getBoundingClientRect();
+    probe.remove();
+    return bottom;
+  }
+
+  let distance = 0; // how far the page scrolls until "Eric" arrives
+  let settled = 1; // the part of it after which nothing moves sideways
+  let from = { eric: '', osborn: 0, x: 0 };
+  let to = { eric: '', x: 0, scale: 1 };
+  let animations: Animation[] = [];
+
+  const ericAt = (x: number, scale: number) => `translateX(${x}px) scale(${scale})`;
+
+  function measure(): void {
+    removeEventListener('scroll', draw);
+    for (const animation of animations) animation.cancel();
+    animations = [];
+    for (const element of [track, glide, hello, big, first, last]) element.removeAttribute('style');
+
+    const nameBox = name.getBoundingClientRect();
+    const menuBox = menu.getBoundingClientRect();
+    const active = !reducedMotion.matches && menuBox.top < nameBox.bottom;
+    track.hidden = !active;
+    if (!active) return;
+
+    glide.style.fontSize = getComputedStyle(greeting).fontSize;
+    const offset = baseline(glide) - glide.getBoundingClientRect().top;
+    const trackBox = track.getBoundingClientRect();
+    const bigBox = big.getBoundingClientRect();
+    const firstBox = first.getBoundingClientRect();
+    const lastBox = last.getBoundingClientRect();
+    const scale = firstBox.width / bigBox.width;
+
+    const startY = baseline(big) - offset + scrollY; // from the top of the page
+    const endY = baseline(first) - offset * scale; // from the top of the window
+    track.style.paddingTop = `${startY - scrollY - trackBox.top}px`;
+    glide.style.top = `${endY}px`;
+
+    distance = startY - endY;
+    settled = 1 - lastBox.height / distance;
+    const startX = bigBox.left - trackBox.left;
+    const endX = firstBox.left - trackBox.left;
+    from = { eric: ericAt(startX, 1), osborn: -lastBox.right, x: startX };
+    to = { eric: ericAt(endX, scale), x: endX, scale };
+
+    big.style.opacity = '0';
+    last.style.willChange = 'transform';
+    draw();
+    if (ScrollTimeline) animate(new ScrollTimeline({ source: document.documentElement }));
+    else addEventListener('scroll', draw, { passive: true });
+  }
+
+  /** Hands the motion to the browser. Ranges are parts of the scroll distance. */
+  function animate(timeline: AnimationTimeline): void {
+    const play = (element: HTMLElement, keyframes: Keyframe[], range: [number, number], easing = 'linear') => {
+      const options = {
+        timeline,
+        easing,
+        fill: 'both' as const,
+        rangeStart: `${range[0] * distance}px`,
+        rangeEnd: `${range[1] * distance}px`,
+      };
+      animations.push(element.animate(keyframes, options));
+    };
+    play(hello, [{ opacity: 1 }, { opacity: 0 }], [0, FADED]);
+    play(glide, [{ transform: from.eric }, { transform: to.eric }], [MOVING, settled], EASE);
+    play(last, [{ transform: `translateX(${from.osborn}px)` }, { transform: 'translateX(0px)' }], [MOVING, settled], EASE);
+    // On arrival, swap the moving "Eric" for the one in the header.
+    play(glide, [{ opacity: 1 }, { opacity: 0 }], [0, 1], 'step-end');
+    play(first, [{ opacity: 0 }, { opacity: 1 }], [0, 1], 'step-end');
+  }
+
+  /** The same motion, set by hand for the current scroll position. */
+  function draw(): void {
+    const progress = clamp(scrollY / distance);
+    const moved = ease(clamp((progress - MOVING) / (settled - MOVING)));
+    const landed = progress === 1;
+    glide.style.transform = ericAt(from.x + (to.x - from.x) * moved, 1 + (to.scale - 1) * moved);
+    glide.style.opacity = landed ? '0' : '1';
+    first.style.opacity = landed ? '1' : '0';
+    hello.style.opacity = String(1 - clamp(progress / FADED));
+    last.style.transform = `translateX(${from.osborn * (1 - moved)}px)`;
+  }
+
+  addEventListener('resize', measure);
+  reducedMotion.addEventListener('change', measure);
+  measure();
+  document.fonts.ready.then(measure);
+</script>

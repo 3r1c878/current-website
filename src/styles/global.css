@@ -35,6 +35,7 @@
     background: var(--color-ground);
     color: var(--color-ink);
     color-scheme: light dark;
+    scroll-padding-top: 6rem; /* Room for the sticky header. */
     -webkit-font-smoothing: antialiased;
   }
 

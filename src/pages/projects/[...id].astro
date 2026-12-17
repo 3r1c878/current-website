@@ -5,10 +5,10 @@ import Entry from '../../layouts/Entry.astro';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return projects.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  return projects.map(({ entry, number }) => ({ params: { id: entry.id }, props: { entry, number } }));
 }
 
-const { entry } = Astro.props;
+const { entry, number } = Astro.props;
 const { title, description, date, repo, demo } = entry.data;
 const { Content } = await render(entry);
 const links = [
@@ -17,4 +17,4 @@ const links = [
 ];
 ---
 
-<Entry title={title} description={description} date={date} links={links}><Content /></Entry>
+<Entry title={title} description={description} date={date} number={number} links={links}><Content /></Entry>

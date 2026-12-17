@@ -1,5 +1,6 @@
 ---
 import Feed from '../components/Feed.astro';
+import NameGlide from '../components/NameGlide.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import { getProjects, latestItems } from '../feed';
 import Layout from '../layouts/Layout.astro';
@@ -11,8 +12,8 @@ const items = (await latestItems()).slice(0, 6);
 
 <Layout>
   {/* The introduction is laid out like an apothecary label: name, ruled details, inverted panel. */}
-  <section class="mt-6 rounded-box border border-ink sm:mt-10">
-    <h1 class="px-6 pt-16 pb-14 font-serif text-display font-medium sm:px-10 sm:pt-28 sm:pb-20">Hi, I’m Eric</h1>
+  <section class="mt-6 rounded-box border border-ink bg-ground sm:mt-10">
+    <h1 id="greeting" class="px-6 pt-16 pb-14 font-serif text-display font-medium sm:px-10 sm:pt-28 sm:pb-20"><span>Hi, I’m </span><span>Eric</span></h1>
     <dl
       class="mx-6 grid border-t border-ink text-[0.9375rem] leading-relaxed sm:mx-10 md:grid-cols-3 md:gap-10 [&_dd]:text-soft [&>div]:py-4 [&>div+div]:border-t [&>div+div]:border-line md:[&>div]:pb-8 md:[&>div+div]:border-t-0"
     >
@@ -22,7 +23,7 @@ const items = (await latestItems()).slice(0, 6);
       </div>
       <div>
         <dt>Interests</dt>
-        <dd>Maths, coding and theoretical computer science</dd>
+        <dd>Math, computer systems, coding</dd>
       </div>
       <div>
         <dt>Elsewhere</dt>
@@ -37,9 +38,9 @@ const items = (await latestItems()).slice(0, 6);
         </dd>
       </div>
     </dl>
-    <p class="rounded-b-[calc(var(--radius-box)-1px)] bg-ink px-6 py-8 font-serif text-2xl leading-snug text-ground sm:px-10 sm:py-10 sm:text-[1.75rem]">
-      <span class="block max-w-[32ch]">This is where I share what I build and write.</span>
-    </p>
+    <div class="rounded-b-[calc(var(--radius-box)-1px)] bg-ink px-6 py-8 font-serif text-2xl leading-snug text-ground sm:px-10 sm:py-10 sm:text-[1.75rem]">
+      <p class="text-balance">Mainly side projects.</p>
+    </div>
   </section>
 
   <section class="pt-20 sm:pt-28" aria-labelledby="projects">
@@ -51,4 +52,5 @@ const items = (await latestItems()).slice(0, 6);
     <h2 id="writing" class="mb-8 font-serif text-3xl font-medium">Writing and news</h2>
     <Feed items={items} showKind empty="The first article is on its way." />
   </section>
+  <NameGlide />
 </Layout>

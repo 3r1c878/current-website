@@ -2,30 +2,38 @@
 import { nav, site } from '../site';
 import ThemeToggle from './ThemeToggle.astro';
 
+const [first, last] = site.name.split(' ');
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="shell relative z-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 py-6 sm:py-8">
-  <a href="/" class="font-serif text-xl font-medium" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
-  <div class="-mx-2 flex items-baseline sm:-mx-4">
-    <nav aria-label="Main">
-      <ul class="flex">
-        {
-          nav.map(({ label, href }) => (
-            <li>
-              <a
-                href={href}
-                aria-current={isCurrent(href) ? 'page' : undefined}
-                class="block px-2 py-2 text-[0.9375rem] text-soft decoration-lichen hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline sm:px-4"
-              >
-                {label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <ThemeToggle />
+<header id="site-header" class="sticky top-0 z-10 bg-ground">
+  <div class="shell flex flex-wrap items-baseline justify-between gap-x-3 py-4 sm:gap-x-8 sm:py-6">
+    <a
+      href="/"
+      id="site-name"
+      class="font-serif text-lg font-medium whitespace-nowrap sm:text-xl"
+      aria-current={path === '/' ? 'page' : undefined}
+    ><span class="inline-block">{first}</span> <span class="inline-block">{last}</span></a>
+    <div id="site-menu" class="-mx-1.5 flex items-baseline sm:-mx-4">
+      <nav aria-label="Main">
+        <ul class="flex">
+          {
+            nav.map(({ label, href }) => (
+              <li>
+                <a
+                  href={href}
+                  aria-current={isCurrent(href) ? 'page' : undefined}
+                  class="block px-1.5 py-2 text-sm text-soft decoration-lichen hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline sm:px-4 sm:text-[0.9375rem]"
+                >
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
   </div>
 </header>

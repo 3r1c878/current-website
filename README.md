@@ -23,6 +23,7 @@ Drafts are visible in `npm run dev` but not on the live site. The `sample-*.md` 
 
 - Navigation, links and the hidden Teaching page: `src/site.ts`
 - Colors, fonts and type sizes: `src/styles/global.css`
+- Background paper: edit and run `node scripts/unit-distance-paper.mjs`, strength in `src/components/Paper.astro`, position per page with the `paper` prop of the layout
 - Unused background animation, kept for later: `src/components/FieldLines.astro`
 
 Fonts are Newsreader and Geist, both under the SIL Open Font License (see `src/assets/fonts/`).

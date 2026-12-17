@@ -1,0 +1,69 @@
+---
+/**
+ * The faint background drawing (src/assets/paper.svg). The whole site shares one
+ * sheet: each page shows a different part of it, and the sheet slides there from
+ * wherever the previous page left it.
+ */
+interface Props {
+  /** How far down the sheet this page starts, in pixels. */
+  offset: number;
+}
+
+const { offset } = Astro.props;
+---
+
+<div class="desk" aria-hidden="true"><div id="paper" data-offset={offset} style={`top: ${-offset}px`}></div></div>
+
+<script is:inline>
+  // Inline, so the sheet starts in its old place before the first paint.
+  {
+    const sheet = document.getElementById('paper');
+    const offset = Number(sheet.dataset.offset);
+    const slide = () => {
+      try {
+        const previous = sessionStorage.getItem('paper');
+        sessionStorage.setItem('paper', offset);
+        if (previous === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        sheet.animate([{ transform: `translateY(${offset - previous}px)` }, { transform: 'none' }], {
+          duration: 1100,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        });
+      } catch {
+        // Storage is blocked: the sheet is simply in place already.
+      }
+    };
+    slide();
+    addEventListener('pageshow', (event) => event.persisted && slide());
+  }
+</script>
+
+<style>
+  .desk {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  /* Fade out towards the footer. */
+  .desk::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: min(30rem, 100%);
+    background: linear-gradient(to top, var(--color-ground), transparent);
+  }
+
+  #paper {
+    position: absolute;
+    inset-inline: 0;
+    height: 2600px;
+    background: var(--color-ink);
+    opacity: 0.1;
+    mask:
+      url('../assets/paper.svg') top center / 2600px 2600px no-repeat,
+      linear-gradient(to top, transparent, #000 20rem);
+    mask-composite: intersect;
+  }
+</style>

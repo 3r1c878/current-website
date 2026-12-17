@@ -13,8 +13,13 @@ const published = ({ data }: { data: { draft: boolean } }) => import.meta.env.DE
 
 const newestFirst = (a: FeedItem, b: FeedItem) => b.date.valueOf() - a.date.valueOf();
 
-export const getProjects = async () =>
-  (await getCollection('projects', published)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+/** Newest first. Projects are numbered in order of their date, so the oldest is No. 1. */
+export async function getProjects() {
+  const entries = await getCollection('projects', published);
+  return entries
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .map((entry, i) => ({ entry, number: entries.length - i }));
+}
 export const getArticles = () => getCollection('writing', published);
 
 export async function articleItems(): Promise<FeedItem[]> {

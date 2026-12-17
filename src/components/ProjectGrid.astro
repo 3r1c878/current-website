@@ -1,8 +1,8 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { getProjects } from '../feed';
 
 interface Props {
-  projects: CollectionEntry<'projects'>[];
+  projects: Awaited<ReturnType<typeof getProjects>>;
 }
 
 const { projects } = Astro.props;
@@ -14,12 +14,14 @@ const format = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric
     <p class="max-w-xl font-serif text-2xl leading-snug text-soft">The first project is on its way.</p>
   ) : (
     <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-      {projects.map(({ id, data }) => {
+      {projects.map(({ entry, number }) => {
+        const { id, data } = entry;
         const { title, description, date, tech, repo, demo } = data;
         return (
           <li class="flex min-h-[26rem] flex-col rounded-box border border-ink bg-raised">
             <div class="flex grow flex-col p-6">
-              <p class="text-[0.875rem] text-soft">
+              <p class="flex justify-between gap-4 text-[0.875rem] text-soft">
+                <span>No. {number}</span>
                 <time datetime={date.toISOString().slice(0, 10)}>{format.format(date)}</time>
               </p>
               <h3 class="mt-4 font-serif text-[1.75rem] leading-[1.15] font-medium tracking-[-0.01em]">{title}</h3>
