@@ -2,15 +2,18 @@
 
 export const site = {
   name: 'Eric Osborn',
-  description: 'Eric Osborn, computer science student at ETH Zürich. Projects and writing.',
+  description: 'Eric Osborn, computer science student at ETH Zürich, and his projects.',
 };
 
 /** Set to true to publish /teaching and add it to the navigation. */
 export const showTeaching = false;
 
+/** Set to true to publish /writing and its articles, and show them on the home page. */
+export const showWriting = false;
+
 export const nav = [
   { label: 'Projects', href: '/projects' },
-  { label: 'Writing', href: '/writing' },
+  ...(showWriting ? [{ label: 'Writing', href: '/writing' }] : []),
   ...(showTeaching ? [{ label: 'Teaching', href: '/teaching' }] : []),
   { label: 'About', href: '/about' },
 ];

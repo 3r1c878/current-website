@@ -4,10 +4,10 @@ import NameGlide from '../components/NameGlide.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import { getProjects, latestItems } from '../feed';
 import Layout from '../layouts/Layout.astro';
-import { links } from '../site';
+import { links, showWriting } from '../site';
 
 const projects = (await getProjects()).slice(0, 3);
-const items = (await latestItems()).slice(0, 6);
+const items = showWriting ? (await latestItems()).slice(0, 6) : [];
 ---
 
 <Layout>
@@ -48,9 +48,13 @@ const items = (await latestItems()).slice(0, 6);
     <ProjectGrid projects={projects} />
   </section>
 
-  <section class="pt-20 sm:pt-28" aria-labelledby="writing">
-    <h2 id="writing" class="mb-8 font-serif text-3xl font-medium">Writing and news</h2>
-    <Feed items={items} showKind empty="The first article is on its way." />
-  </section>
+  {
+    showWriting && (
+      <section class="pt-20 sm:pt-28" aria-labelledby="writing">
+        <h2 id="writing" class="mb-8 font-serif text-3xl font-medium">Writing and news</h2>
+        <Feed items={items} showKind empty="The first article is on its way." />
+      </section>
+    )
+  }
   <NameGlide />
 </Layout>
